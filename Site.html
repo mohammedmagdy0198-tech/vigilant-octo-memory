@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Psychological System Terminal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  margin:0; padding:0;
+  background:black; color:#00FF00;
+  font-family:'Courier New', monospace;
+  overflow-x:hidden;
+  transition: background 1.5s;
+}
+#terminal {
+  padding:20px;
+  white-space:pre-wrap;
+  font-size:16px;
+  line-height:1.4;
+  max-width: 90%;
+  margin:auto;
+}
+.glitch {
+  position:absolute;
+  color:#FF0000;
+  font-size:2em;
+  animation:glitchAnim 0.3s infinite;
+}
+@keyframes glitchAnim {
+  0% {opacity:1; transform:translate(0);}
+  20% {opacity:0.5; transform:translate(-2px,2px);}
+  40% {opacity:1; transform:translate(2px,-2px);}
+  60% {opacity:0.7; transform:translate(-2px,-2px);}
+  80% {opacity:1; transform:translate(2px,2px);}
+  100% {opacity:1; transform:translate(0);}
+}
+#startBtn, #copyBtn {
+  background:black; color:#00FF00;
+  border:1px solid #00FF00;
+  padding:10px 15px;
+  font-family:'Courier New', monospace;
+  cursor:pointer;
+  font-size:16px;
+  margin:10px;
+}
+@media (max-width:600px){
+  #terminal {font-size:14px;}
+  #startBtn, #copyBtn {font-size:14px; padding:8px 12px;}
+}
+.flash {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:white;
+  opacity:0;
+  pointer-events:none;
+  z-index:999;
+  transition: opacity 0.1s;
+}
+</style>
+</head>
+<body>
+<div id="terminal">Loading system...</div>
+<br>
+<button id="startBtn">اضغط للبدء</button>
+<button id="copyBtn">نسخ التقرير</button>
+<div class="flash" id="flash"></div>
+<audio id="sound" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3"></audio>
+
+<script>
+const terminal = document.getElementById('terminal');
+const startBtn = document.getElementById('startBtn');
+const copyBtn = document.getElementById('copyBtn');
+const flash = document.getElementById('flash');
+const sound = document.getElementById('sound');
+
+let reportText = "";
+
+function typeMessage(msg, delay=40, callback=null){
+  let i=0;
+  const interval = setInterval(()=>{
+    terminal.textContent += msg[i];
+    i++;
+    if(i>=msg.length){
+      clearInterval(interval);
+      if(callback) callback();
+    }
+  }, delay);
+}
+
+function addGlitch(){
+  const glitch = document.createElement('div');
+  glitch.classList.add('glitch');
+  glitch.textContent = "SYSTEM ERROR";
+  glitch.style.top = Math.random()*window.innerHeight+"px";
+  glitch.style.left = Math.random()*window.innerWidth+"px";
+  document.body.appendChild(glitch);
+  setTimeout(()=>glitch.remove(), 1200);
+}
+
+function flashScreen(){
+  flash.style.opacity = 1;
+  sound.currentTime = 0;
+  sound.play();
+  setTimeout(()=>{flash.style.opacity = 0;},150);
+}
+
+startBtn.addEventListener('click', ()=>{
+  startBtn.disabled = true;
+  terminal.textContent = "";
+  reportText = "";
+
+  reportText += `System report - Date: ${new Date().toLocaleDateString()}\n\n`;
+
+  typeMessage(`Initializing system...\nCollecting data...\nAccessing device...\n\n`,50,()=>{
+
+    const englishData = [
+`Data collection complete. Images and files from device accessed.`,
+`Accessed user accounts.`,
+`Analysis: User exhibits extreme attachment to sleep, representing mythical endurance.`,
+`Hypothetical sleep duration: up to 2 years in extreme simulation.`,
+`Daily diet analyzed: thrice daily, alternating between physical and mental sustenance.`,
+`Effects: psychological pressure increase and aortic artery stress.`,
+`Interaction with another human triggers frustration and anger, sometimes leads to thoughts of distancing.`,
+
+    ];
+
+    let index = 0;
+    function nextEnglish(){
+      if(index<englishData.length){
+        reportText += englishData[index] + "\n";
+        typeMessage(englishData[index]+"\n",40,()=>{
+          addGlitch();
+          flashScreen();
+          index++;
+          setTimeout(nextEnglish,500);
+        });
+      } else {
+        setTimeout(()=>{
+          const arabicText = 
+`تم جمع البيانات والصور من الجهاز.  
+تم الوصول إلى الحسابات (محاكاة فقط).  
+الاسم:منه كمال محب محمد الحفناوي  
+الرقم: +20 10 27619964  
+
+النظام المحاكي كشف أن الشخصية على علاقة شديدة بالنوم، تمثل الخرتيت البيروني والإسطمبول الغلاباوي.  
+مدة النوم قد تصل إلى عامين كاملين في السيناريو الخيالي.  
+النظام لاحظ نمط الأكل: ثلاث مرات يوميًا، مرة الجسد، مرة العقل، ومرة نظام الأكل العادي.  
+هذا النمط أدى إلى زيادة الضغط النفسي وتضخم الشريان الأورطي  
+
+كما لاحظ النظام أن الشخصية مرتبطة بشخص لا يفعل شيئًا سوى إثارة غضبها ورفع ضغطها.  
+قد تصل أحيانًا إلى التفكير في الابتعاد عنه، إلا أنها في النهاية تحبه.  
+
+نتيجة ذلك، توقف النظام مؤقتًا بسبب غضب الشخصية من منشئ الموقع لاستفزازه لها.  
+
+تاريخ التقرير: ${new Date().toLocaleDateString()}`;
+
+          reportText += "\n" + arabicText + "\n";
+          typeMessage("\n"+arabicText+"\n",50,()=>{
+            document.body.style.background="#440000";
+          });
+        },1000);
+      }
+    }
+
+    nextEnglish();
+  });
+});
+
+copyBtn.addEventListener('click',()=>{
+  navigator.clipboard.writeText(reportText);
+  alert("تم نسخ التقرير!");
+});
+</script>
+</body>
+</html>
